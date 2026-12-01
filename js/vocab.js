@@ -863,4 +863,10 @@ const VOCAB = [
   ["ser el/la primero/a en (+ infinitive)", "to be the first to (+ infinitive)", "verb"],
   ["ser número uno", "to be number one", "verb"],
   ["tener éxito", "to succeed", "verb"],
+
+  // ---- Choosing the verb: life events exercise ----
+  ["ganar", "to win / to earn", "verb"],
+  ["hacerse", "to become", "verb"],
+  ["cambiar de casa", "to move (house)", "verb"],
+  ["ganar una medalla", "to win a medal", "verb"],
 ];
