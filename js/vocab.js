@@ -34,7 +34,7 @@ const VOCAB = [
   ["los novios", "a couple (in a relationship)", "noun"],
   ["formar parte de", "to be part of", "verb"],
   ["antes", "before", "other"],
-  ["después", "after / later", "other"],
+  ["después", "after / later", "other", "With a length of time in front it means \"___ later\": tres días después = three days later."],
   ["la moneda", "currency / coin", "noun"],
   ["alquilar", "to rent", "verb"],
   ["mucho que hacer", "a lot to do", "other"],
@@ -869,4 +869,15 @@ const VOCAB = [
   ["hacerse", "to become", "verb"],
   ["cambiar de casa", "to move (house)", "verb"],
   ["ganar una medalla", "to win a medal", "verb"],
+
+  // ---- Time words: desde, hasta, durante ----
+  ["desde", "from / since (starting point in time)", "other", "Spanish uses the present tense with desde for something still happening: Vivo aquí desde 2020."],
+  ["hasta", "until / to (end point)", "other"],
+  ["durante", "during / for (all through a period of time)", "other"],
+  ["desde las cinco", "from five o'clock", "other"],
+  ["desde las cinco hasta las siete", "from five until seven", "other"],
+  ["Vivo aquí desde 2020.", "I've lived here since 2020.", "other", "Present tense in Spanish (vivo = I live), but \"have lived\" in English."],
+  ["durante el verano", "during the summer", "other"],
+  ["durante tres horas", "for three hours", "other"],
+  ["tres días después", "three days later", "other"],
 ];
