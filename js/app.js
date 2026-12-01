@@ -4,6 +4,7 @@
   // ---------- Storage (wrapped: private mode can throw) ----------
   const STORE_KEY = "spa101-progress-v1";
   const DIR_KEY = "spa101-direction";
+  const MODE_KEY = "spa101-mode";
   const load = (k, fallback) => {
     try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }
     catch { return fallback; }
@@ -13,6 +14,8 @@
   // progress[spanish] = { lvl: 0-5, r: timesRight, w: timesWrong }
   let progress = load(STORE_KEY, {});
   let direction = load(DIR_KEY, "mix");
+  let mode = load(MODE_KEY, "mix");
+  if (!MODES.some(m => m.id === mode)) mode = MODES[0].id;
   const session = { right: 0, wrong: 0 };
 
   // ---------- Weighted random picking ----------
@@ -23,7 +26,10 @@
   const MASTERED_LEVEL = 4;
   const RECENT_SIZE = 12; // never repeat one of the last N cards
 
-  const cards = VOCAB.map(([es, en, note]) => ({ es, en, note }));
+  const cards = VOCAB.map(([es, en, tags, note]) => ({ es, en, tags: (tags || "").split(/\s+/), note }));
+  const inMode = (card, m) => !m.tag || card.tags.includes(m.tag);
+  const modeCards = m => cards.filter(c => inMode(c, m));
+  let active = []; // cards in the current mode
   const recent = [];
 
   function weightOf(card) {
@@ -33,7 +39,8 @@
 
   function pickCard() {
     const blocked = new Set(recent);
-    const pool = cards.filter(c => !blocked.has(c.es));
+    let pool = active.filter(c => !blocked.has(c.es));
+    if (!pool.length) pool = active;
     let total = 0;
     for (const c of pool) total += weightOf(c);
     let r = Math.random() * total;
@@ -89,18 +96,18 @@
     const i = comebacks.findIndex(cb => cb.due <= 0);
     current = i >= 0 ? comebacks.splice(i, 1)[0].card : pickCard();
     recent.push(current.es);
-    if (recent.length > Math.min(RECENT_SIZE, cards.length - 1)) recent.shift();
+    while (recent.length > Math.min(RECENT_SIZE, active.length - 1)) recent.shift();
     render();
   }
 
   function updateStats() {
-    const seen = Object.keys(progress).filter(k => cards.some(c => c.es === k));
+    const seen = active.filter(c => progress[c.es]).map(c => c.es);
     const mastered = seen.filter(k => progress[k].lvl >= MASTERED_LEVEL).length;
     $("stat-right").textContent = session.right;
     $("stat-wrong").textContent = session.wrong;
     $("stat-mastered").textContent = mastered;
     $("stat-seen").textContent = seen.length;
-    $("stat-total").textContent = "seen of " + cards.length;
+    $("stat-total").textContent = "seen of " + active.length;
   }
 
   function grade(gotIt) {
@@ -237,7 +244,35 @@
     speechSynthesis.speak(u);
   });
 
+  // ---------- Modes ----------
+  const modesEl = $("modes");
+  function setMode(id) {
+    mode = id;
+    save(MODE_KEY, mode);
+    const m = MODES.find(x => x.id === id);
+    active = modeCards(m);
+    recent.length = 0;
+    // Keep missed-card comebacks only if they belong to the new mode.
+    for (let i = comebacks.length - 1; i >= 0; i--) if (!inMode(comebacks[i].card, m)) comebacks.splice(i, 1);
+    modesEl.querySelectorAll("button").forEach(b => {
+      const on = b.dataset.mode === id;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on);
+    });
+    updateStats();
+    next();
+  }
+  MODES.forEach(m => {
+    const n = modeCards(m).length;
+    if (!n) return; // hide modes with no cards yet
+    const b = document.createElement("button");
+    b.dataset.mode = m.id;
+    b.setAttribute("role", "tab");
+    b.innerHTML = `${m.label}<small>${n}</small>`;
+    b.addEventListener("click", () => { if (!busy && mode !== m.id) setMode(m.id); });
+    modesEl.appendChild(b);
+  });
+
   // ---------- Start ----------
-  updateStats();
-  next();
+  setMode(mode);
 })();

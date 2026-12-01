@@ -11,7 +11,8 @@ Spanish ↔ English vocabulary flashcards built from my SPA101 class notes (724 
 
 Cards come up in random order, from all units mixed together.
 
-- **Mix / ES → EN / EN → ES** chooses which side you see first.
+- **Modes:** **Mix** (every card), **Verbs**, **Nouns** or **Numbers**. Progress is shared, so a word you master in Verbs also counts as mastered in Mix.
+- **Both ways / ES → EN / EN → ES** chooses which side you see first.
 - 🔊 reads the Spanish word aloud, using your device's built-in voice.
 - Progress is saved in your browser. **Reset progress** starts over.
 
@@ -26,12 +27,24 @@ Each card has a level from 0 to 5:
 
 ## Editing the words
 
-All the vocab is in `js/vocab.js`, one card per line:
+All the vocab is in `js/vocab.js`, one card per line: Spanish, English, tag(s), and an optional note.
 
 ```js
-["la silla", "chair"],
-["sumir", "to sink / to plunge into", "optional note shown on the back"],
+["la silla", "chair", "noun"],
+["sumir", "to sink / to plunge into", "verb", "optional note shown on the back"],
 ```
+
+Tags are `verb`, `noun`, `number` or `other` (`other` cards only appear in Mix). A card can have several tags separated by spaces, e.g. `"noun family"`.
+
+## Adding a mode
+
+At the top of `js/vocab.js`, add a line to `MODES`:
+
+```js
+{ id: "family", label: "Family", tag: "family" },
+```
+
+Then add that tag to the cards that belong in it. A mode with no tagged cards stays hidden.
 
 ## Hosting on GitHub Pages
 
